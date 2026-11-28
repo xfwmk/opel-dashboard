@@ -405,7 +405,6 @@ window.addEventListener('hashchange',()=>{$('sidebar').classList.remove('open');
 let resizeTimer;
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data&&$('trafficChart'))renderChart($('trafficChart'),state.data.series)},120)});
 
-/* ---------- Init ---------- */
 applyTheme(state.theme);
 render();
 syncAutoRefresh();
