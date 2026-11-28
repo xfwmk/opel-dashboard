@@ -14,6 +14,86 @@
 #statuses .row{grid-template-columns:minmax(130px,1.4fr) minmax(30px,1fr) 60px}
 #statuses .row .name{white-space:normal;overflow:visible}
 @media(max-width:760px){#statuses .row{grid-template-columns:minmax(130px,1.4fr) minmax(20px,1fr) 55px}}
+/* Theme system */
+body[data-theme="blue"] {
+  --bg: #07111f;
+  --side: #091525;
+  --panel: #0d1b2d;
+  --raised: #14253a;
+  --border: #263c56;
+  --border-soft: #1b3048;
+  --text: #e8f1ff;
+  --muted: #a2b5ce;
+  --subtle: #8298b5;
+  --accent: #80bfff;
+}
+
+body[data-theme="cloudflare"] {
+  --bg: #11100f;
+  --side: #171411;
+  --panel: #1d1915;
+  --raised: #29221c;
+  --border: #49382a;
+  --border-soft: #33281f;
+  --text: #fff4e9;
+  --muted: #c5a991;
+  --subtle: #a98b72;
+  --accent: #f48120;
+}
+
+/* Apply theme variables to existing dashboard surfaces */
+body[data-theme="blue"] .sidebar,
+body[data-theme="blue"] .topbar,
+body[data-theme="blue"] .metric,
+body[data-theme="blue"] .panel,
+body[data-theme="blue"] .notice {
+  background: var(--panel);
+}
+
+body[data-theme="blue"] .btn,
+body[data-theme="blue"] .select {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+body[data-theme="cloudflare"] .sidebar,
+body[data-theme="cloudflare"] .topbar,
+body[data-theme="cloudflare"] .metric,
+body[data-theme="cloudflare"] .panel,
+body[data-theme="cloudflare"] .notice {
+  background: var(--panel);
+}
+
+body[data-theme="cloudflare"] .btn,
+body[data-theme="cloudflare"] .select {
+  background: var(--raised);
+  color: var(--text);
+  border-color: var(--border);
+}
+
+body[data-theme="cloudflare"] .btn.primary {
+  background: #b95712;
+  border-color: #e16b19;
+  color: white;
+}
+
+body[data-theme="blue"] .btn.primary {
+  background: #174c82;
+  border-color: #2874bd;
+  color: white;
+}
+
+body[data-theme="blue"] .nav button.active,
+body[data-theme="cloudflare"] .nav button.active {
+  background: var(--raised);
+  color: var(--text);
+}
+
+body[data-theme="blue"] .data-table th,
+body[data-theme="cloudflare"] .data-table th {
+  background: var(--raised);
+}
 </style></head><body><div class="shell">
 <aside class="sidebar" id="sidebar"><a href="#overview" class="brand"><div class="mark">𖦏</div><div><b>opel</b><small>Dashboard</small></div></a><div><div class="nav-title">Workspace</div><nav class="nav" id="nav"></nav></div><div class="sidebar-bottom"><div>Cloudflare analytics</div><div style="margin-top:6px"><a href="https://opel.org.uk" target="_blank" rel="noopener">View site ↗</a></div></div></aside>
 <div class="main"><div class="topbar"><div class="crumb"><button class="btn flat small mobile-menu" id="menu" aria-label="Open navigation">☰</button><span>opel.org.uk</span><span>/</span><strong id="crumb">Overview</strong></div><div class="top-actions"><span class="pill"><span class="dot" id="statusDot"></span><span id="apiStatusText">Connecting</span></span><button class="btn small" id="refresh">↻ Refresh</button></div></div><main class="content"><div id="error" class="alert" role="alert"></div><div id="view"></div><footer class="foot"><span id="updated">Not loaded yet</span></footer></main></div></div>
@@ -98,22 +178,74 @@ function security(d){return header('Security',rangeControl())+`<div class="notic
 const endpoints=[{name:'Main website',url:'https://opel.org.uk'},{name:'Dashboard',url:'https://dash.opel.org.uk'}];
 function health(){return header('Health',`<button class="btn" id="checkHealth" ${state.healthBusy?'disabled':''}>Run checks</button>`)+`<div class="notice"><strong>On-demand checks only.</strong><br>These browser-side checks are indicative and cannot establish historical uptime, HTTP status or response time reliably because of cross-origin restrictions. A scheduled Cloudflare Worker monitor would be needed for accurate uptime history and incident reporting.</div><div style="height:18px"></div>${panel('Monitored endpoints',`<div class="stack">${endpoints.map((x,i)=>{const h=state.health[i];return `<div class="item"><span>${escapeHtml(x.name)} <span class="muted">· ${escapeHtml(x.url)}</span></span><span class="badge">${h?escapeHtml(h):'Not checked'}</span></div>`}).join('')}</div>`)}<div style="height:16px"></div>${panel('30-day uptime history',noData('Historical checks are not configured.'))}`}
 function reports(d){return header('Reports',rangeControl())+`<div class="grid equal">${panel('Traffic export',`<div class="stack"><div class="muted">Download the traffic series currently returned by Cloudflare for the selected period.</div><div><button class="btn primary" id="exportTraffic">Download traffic CSV</button></div></div>`)}${panel('Breakdown export',`<div class="stack"><div class="muted">Export countries, devices, top paths and response statuses as a CSV file.</div><div><button class="btn" id="exportBreakdown">Download breakdown CSV</button></div></div>`)}</div><div style="height:16px"></div>${panel('Scheduled reports',`<div class="notice"><strong>Not configured</strong><br>Automatic daily summaries and scheduled email reports need a scheduled backend job and a delivery service. Manual CSV exports work now.</div>`)}`}
-${panel('Appearance',`
-  <div class="status-line">
-    <span>Theme</span>
-    <select class="select" id="themeSelect" aria-label="Choose theme">
-      <option value="dark">Dark mode</option>
-      <option value="blue">Blue</option>
-      <option value="cloudflare">Cloudflare</option>
-    </select>
-  </div>
-`)}`<div class="stack"><label class="field">Default date range ${rangeControl()}</label><label class="status-line"><input type="checkbox" id="autoRefresh" ${state.autoRefresh?'checked':''}> Refresh analytics every 5 minutes while this page is open</label><span class="hint">Your choice is stored in this browser only.</span></div>`)}<div style="height:16px"></div>${panel('Data source',`<div class="stack"><div>Cloudflare analytics <span class="badge">/api/analytics</span></div><div class="muted">Additional API integrations are needed for WAF events, uptime monitoring, referrers and notifications.</div></div>`)}`}
-function draw(){renderNav();const p=page(),d=state.data;if(!d&&p!=='health'&&p!=='settings'){$('view').innerHTML=header(PAGES.find(x=>x[0]===p)[1])+panel('Data source',noData(state.loading?'Loading Cloudflare analytics…':'No analytics loaded. Use Refresh to try again.'));return}const fn={overview:()=>overview(d),traffic:()=>traffic(d),visitors:()=>visitors(d),security:()=>security(d),health, reports:()=>reports(d),settings};$('view').innerHTML=fn[p]();if(d){if($('trafficChart'))renderChart($('trafficChart'),d.traffic||[]);if($('countries'))renderBars($('countries'),(d.countries||[]).map(x=>({...x,name:countryLabel(x.name)})));if($('paths'))renderList($('paths'),d.paths||[]);if($('devices'))renderBars($('devices'),d.devices||[]);if($('statuses'))renderBars($('statuses'),d.statuses||[],x=>fmt.format(x),statusLabel);if($('overview'))renderOverview(d.statuses||[])} }
-async function load(){if(state.loading)return;state.loading=true;clearError();$('refresh').disabled=true;setStatus(true,'Loading');if(!state.data)draw();try{const res=await fetch('/api/analytics?range='+encodeURIComponent(state.range),{credentials:'include',cache:'no-store'});let d;try{d=await res.json()}catch{throw new Error('Analytics endpoint returned '+res.status)}if(!res.ok)throw new Error(d.error||'Analytics request failed ('+res.status+')');if(!d.summary||!Array.isArray(d.traffic))throw new Error('Unexpected analytics response');state.data=d;state.lastUpdated=new Date();$('updated').textContent='Updated '+state.lastUpdated.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});setStatus(true,'Analytics connected')}catch(e){setStatus(false,'Analytics error');showError(e.message||'Unable to load analytics');}finally{state.loading=false;$('refresh').disabled=false;draw()}}
-function downloadCSV(name,rows){const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function exportTraffic(){const d=state.data;if(!d)return;downloadCSV('opel-traffic-'+state.range+'.csv',[['Time','Requests'],...(d.traffic||[]).map(x=>[x.label,x.value])])}
-function exportBreakdown(){const d=state.data;if(!d)return;const rows=[['Category','Name','Count']];for(const [key,values] of [['Countries',d.countries],['Devices',d.devices],['Paths',d.paths],['HTTP statuses',d.statuses]])for(const x of values||[])rows.push([key,key==='Countries'?countryLabel(x.name):x.name,x.value]);downloadCSV('opel-breakdown-'+state.range+'.csv',rows)}
-async function checkHealth(){state.healthBusy=true;draw();await Promise.all(endpoints.map(async(x,i)=>{try{await fetch(x.url,{mode:'no-cors',cache:'no-store',signal:AbortSignal.timeout(7000)});state.health[i]='Request completed · status unverified'}catch{state.health[i]='Unreachable or blocked'}}));state.healthBusy=false;draw()}
-document.addEventListener('click',e=>{const nav=e.target.closest('[data-page]');if(nav){location.hash=nav.dataset.page;$('sidebar').classList.remove('open')}const go=e.target.closest('[data-go]');if(go)location.hash=go.dataset.go;if(e.target.closest('#exportTraffic'))exportTraffic();if(e.target.closest('#exportBreakdown'))exportBreakdown();if(e.target.closest('#checkHealth'))checkHealth()});document.addEventListener('change',e=>{if(e.target.id==='range'){state.range=e.target.value;localStorage.setItem('opel-range',state.range);load()}if(e.target.id==='autoRefresh'){state.autoRefresh=e.target.checked;localStorage.setItem('opel-auto-refresh',state.autoRefresh?'1':'0')}});$('menu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));$('refresh').addEventListener('click',load);window.addEventListener('hashchange',draw);state.autoRefresh=localStorage.getItem('opel-auto-refresh')==='1';setInterval(()=>{if(state.autoRefresh&&!document.hidden)load()},300000);draw();load();
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
-</script></body></html>
+function traffic(d) {
+  return header('Traffic', rangeControl()) +
+    `<div class="cards">
+      ${metric('Requests', fmt.format(d.summary.requests), 'Total edge requests')}
+      ${metric('Visits', fmt.format(d.summary.visits), 'Cloudflare visits')}
+      ${metric('Bandwidth', formatBytes(d.summary.bandwidth), 'Edge response bytes')}
+      ${metric('Success rate', Number(d.summary.successRate).toFixed(1) + '%', 'HTTP 2xx and 3xx')}
+    </div>
+    <div style="height:16px"></div>` +
+    panel('Request volume', '<div class="chart" id="trafficChart"></div>', 'Cloudflare GraphQL') +
+    `<div style="height:16px"></div>
+    <div class="grid equal">
+      ${panel('Top paths', '<div class="list" id="paths"></div>', 'Requests')}
+      ${panel('HTTP statuses', '<div class="rows" id="statuses"></div>', 'Requests')}
+    </div>`;
+}
+function applyTheme(theme) {
+  const allowedThemes = ['dark', 'blue', 'cloudflare'];
+
+  if (!allowedThemes.includes(theme)) {
+    theme = 'dark';
+  }
+
+  state.theme = theme;
+  document.body.dataset.theme = theme;
+  localStorage.setItem('opel-theme', theme);
+
+  const selector = $('themeSelect');
+
+  if (selector) {
+    selector.value = theme;
+  }
+}
+function settings() {
+  return header('Settings') +
+    `<div class="grid equal">` +
+      panel('Appearance', `
+        <div class="status-line">
+          <span>Theme</span>
+          <select class="select" id="themeSelect" aria-label="Choose theme">
+            <option value="dark">Dark mode</option>
+            <option value="blue">Blue</option>
+            <option value="cloudflare">Cloudflare</option>
+          </select>
+        </div>
+      `) +
+      panel('Preferences', `
+        <div class="stack">
+          <label class="field">
+            Default date range
+            ${rangeControl()}
+          </label>
+          <label class="status-line">
+            <input type="checkbox" id="autoRefresh" ${state.autoRefresh ? 'checked' : ''}>
+            Refresh analytics every 5 minutes while this page is open
+          </label>
+          <span class="hint">Your choice is stored in this browser only.</span>
+        </div>
+      `) +
+    `</div>
+    <div style="height:16px"></div>` +
+    panel('Data source', `
+      <div class="stack">
+        <div>Cloudflare analytics <span class="badge">/api/analytics</span></div>
+        <div class="muted">
+          Additional API integrations are needed for WAF events,
+          uptime monitoring, referrers and notifications.
+        </div>
+      </div>
+    `);
+}
