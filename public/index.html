@@ -14,7 +14,6 @@
 #statuses .row{grid-template-columns:minmax(130px,1.4fr) minmax(30px,1fr) 60px}
 #statuses .row .name{white-space:normal;overflow:visible}
 @media(max-width:760px){#statuses .row{grid-template-columns:minmax(130px,1.4fr) minmax(20px,1fr) 55px}}
-/* Theme system */
 body[data-theme="blue"] {
   --bg: #07111f;
   --side: #091525;
@@ -41,7 +40,6 @@ body[data-theme="cloudflare"] {
   --accent: #f48120;
 }
 
-/* Apply theme variables to existing dashboard surfaces */
 body[data-theme="blue"] .sidebar,
 body[data-theme="blue"] .topbar,
 body[data-theme="blue"] .metric,
@@ -94,18 +92,32 @@ body[data-theme="blue"] .data-table th,
 body[data-theme="cloudflare"] .data-table th {
   background: var(--raised);
 }
-</style></head><body><div class="shell">
+
+html{background:transparent}
+body[data-theme="blue"] .track,
+body[data-theme="cloudflare"] .track{background:var(--border-soft)}
+body[data-theme="blue"] .fill,
+body[data-theme="cloudflare"] .fill{background:var(--accent)}
+body[data-theme="blue"] .nav button:hover,
+body[data-theme="cloudflare"] .nav button:hover{background:var(--raised)}
+body[data-theme="blue"] .btn:not(.primary):hover,
+body[data-theme="blue"] .select:hover,
+body[data-theme="cloudflare"] .btn:not(.primary):hover,
+body[data-theme="cloudflare"] .select:hover{background:var(--border-soft)}
+body[data-theme="blue"] .field input,
+body[data-theme="cloudflare"] .field input{background:var(--bg)}
+</style></head><body><script>try{var t=localStorage.getItem('opel-theme');if(t==='blue'||t==='cloudflare')document.body.dataset.theme=t}catch(e){}</script><div class="shell">
 <aside class="sidebar" id="sidebar"><a href="#overview" class="brand"><div class="mark">𖦏</div><div><b>opel</b><small>Dashboard</small></div></a><div><div class="nav-title">Workspace</div><nav class="nav" id="nav"></nav></div><div class="sidebar-bottom"><div>Cloudflare analytics</div><div style="margin-top:6px"><a href="https://opel.org.uk" target="_blank" rel="noopener">View site ↗</a></div></div></aside>
 <div class="main"><div class="topbar"><div class="crumb"><button class="btn flat small mobile-menu" id="menu" aria-label="Open navigation">☰</button><span>opel.org.uk</span><span>/</span><strong id="crumb">Overview</strong></div><div class="top-actions"><span class="pill"><span class="dot" id="statusDot"></span><span id="apiStatusText">Connecting</span></span><button class="btn small" id="refresh">↻ Refresh</button></div></div><main class="content"><div id="error" class="alert" role="alert"></div><div id="view"></div><footer class="foot"><span id="updated">Not loaded yet</span></footer></main></div></div>
 <script>
-const $=id=>document.getElementById(id);const fmt=new Intl.NumberFormat('en-GB');const countryNames=new Intl.DisplayNames(['en'],{type:'region'});
+const $=id=>document.getElementById(id);
+const fmt=new Intl.NumberFormat('en-GB');
+const countryNames=new Intl.DisplayNames(['en'],{type:'region'});
+function safeGet(k){try{return localStorage.getItem(k)}catch{return null}}
+function safeSet(k,v){try{localStorage.setItem(k,v)}catch{}}
 function escapeHtml(value){return String(value ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));}
 function formatBytes(bytes){if(!Number.isFinite(bytes))return "—";const units=["B","KB","MB","GB","TB"];let n=bytes,i=0;while(n>=1024&&i<units.length-1){n/=1024;i++;}return `${n>=10||i===0?n.toFixed(0):n.toFixed(1)} ${units[i]}`;}
 function countryLabel(value){if(!value)return "Unknown";try{return countryNames.of(value) || value;}catch{return value;}}
-function setStatus(ok,text){$("apiStatus").classList.toggle("error",!ok);$("apiStatusText").textContent=text;}
-function showError(msg){$("error").textContent=msg;$("error").classList.add("show");}
-function clearError(){$("error").classList.remove("show");}
-
 
 const HTTP_STATUS_MEANINGS = {
   100: 'Continue', 101: 'Switching Protocols', 103: 'Early Hints',
@@ -139,10 +151,11 @@ function renderList(el, rows){
 let chartSequence=0;
 function renderChart(el, rows){
  if(!rows.length){el.innerHTML='<div class="empty">No data for this period.</div>';return;}
- const width=800,height=245,left=48,right=16,top=15,bottom=32;
+ // Use the real element width so labels and points are not stretched by preserveAspectRatio="none"
+ const width=Math.max(320,Math.round(el.clientWidth)||800),height=245,left=48,right=16,top=15,bottom=32;
  const plotWidth=width-left-right,baseline=height-bottom,plotHeight=baseline-top;
  const values=rows.map(row=>Math.max(0,Number(row.value)||0));
- const peak=Math.max(...values,1),step=Math.pow(10,Math.floor(Math.log10(peak/5)));
+ const peak=Math.max(...values,1),step=Math.max(1,Math.pow(10,Math.floor(Math.log10(peak/5))));
  const tickStep=[1,2,5,10].map(n=>n*step).find(n=>n>=peak/5)||step*10;
  const maximum=Math.ceil(peak/tickStep)*tickStep;
  const points=values.map((value,i)=>({x:left+(rows.length===1?plotWidth/2:i*plotWidth/(rows.length-1)),y:baseline-value/maximum*plotHeight}));
@@ -158,9 +171,13 @@ function renderChart(el, rows){
 function renderOverview(statuses){
  const totals={"2xx":0,"3xx":0,"4xx":0,"5xx":0};statuses.forEach(s=>{const n=Number(s.name);if(n>=200&&n<300)totals["2xx"]+=Number(s.value)||0;else if(n>=300&&n<400)totals["3xx"]+=Number(s.value)||0;else if(n>=400&&n<500)totals["4xx"]+=Number(s.value)||0;else if(n>=500&&n<600)totals["5xx"]+=Number(s.value)||0;});const total=Object.values(totals).reduce((a,b)=>a+b,0);const rows=Object.entries(totals).map(([name,value])=>({name,value,pct:total?(value/total*100):0}));const max=Math.max(...rows.map(x=>x.value),1);$("overview").innerHTML=rows.map(x=>`<div class="row"><span class="name">${x.name}</span><span class="track"><span class="fill" style="width:${Math.max(x.value?2:0,(x.value/max)*100)}%"></span></span><span class="num">${x.pct.toFixed(1)}%</span></div>`).join("");}
 
-
-const PAGES=[['overview','Overview'],['traffic','Traffic'],['visitors','Visitors'],['security','Security'],['reports','Reports'],['settings','Settings']];
-const state={data:null,range:localStorage.getItem('opel-range')||'7d',metric:'requests',loading:false,lastUpdated:null,health:[],healthBusy:false,compare:false,autoRefresh:false};
+const PAGES=[['overview','Overview'],['traffic','Traffic'],['visitors','Visitors'],['security','Security'],['health','Health'],['reports','Reports'],['settings','Settings']];
+const RANGES=['24h','7d','30d'];
+const THEMES=[['dark','Dark mode'],['blue','Blue'],['cloudflare','Cloudflare']];
+const THEME_COLORS={dark:'#050505',blue:'#07111f',cloudflare:'#11100f'};
+const savedRange=safeGet('opel-range');
+const savedTheme=safeGet('opel-theme');
+const state={data:null,range:RANGES.includes(savedRange)?savedRange:'7d',theme:THEMES.some(t=>t[0]===savedTheme)?savedTheme:'dark',metric:'requests',loading:true,lastUpdated:null,health:[],healthBusy:false,compare:false,autoRefresh:safeGet('opel-auto')==='1',timer:null,reqId:0};
 function setStatus(ok,text){$('statusDot').classList.toggle('error',!ok);$('apiStatusText').textContent=text}
 function showError(msg){$('error').textContent=msg;$('error').classList.add('show')}
 function clearError(){$('error').classList.remove('show')}
@@ -195,21 +212,14 @@ function traffic(d) {
     </div>`;
 }
 function applyTheme(theme) {
-  const allowedThemes = ['dark', 'blue', 'cloudflare'];
-
-  if (!allowedThemes.includes(theme)) {
-    theme = 'dark';
-  }
-
+  if (!THEMES.some(t => t[0] === theme)) theme = 'dark';
   state.theme = theme;
   document.body.dataset.theme = theme;
-  localStorage.setItem('opel-theme', theme);
-
+  safeSet('opel-theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME_COLORS[theme]);
   const selector = $('themeSelect');
-
-  if (selector) {
-    selector.value = theme;
-  }
+  if (selector) selector.value = theme;
 }
 function settings() {
   return header('Settings') +
@@ -218,9 +228,7 @@ function settings() {
         <div class="status-line">
           <span>Theme</span>
           <select class="select" id="themeSelect" aria-label="Choose theme">
-            <option value="dark">Dark mode</option>
-            <option value="blue">Blue</option>
-            <option value="cloudflare">Cloudflare</option>
+            ${THEMES.map(([id, name]) => `<option value="${id}" ${state.theme === id ? 'selected' : ''}>${name}</option>`).join('')}
           </select>
         </div>
       `) +
@@ -249,3 +257,116 @@ function settings() {
       </div>
     `);
 }
+function fmtLabel(raw){
+ if(typeof raw!=='string'||!/^\d{4}-\d{2}-\d{2}/.test(raw))return String(raw??'');
+ const d=new Date(raw);if(isNaN(d))return raw;
+ return state.range==='24h'?d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
+function normalize(raw){
+ const r=raw||{},s=r.summary||{};
+ const list=v=>Array.isArray(v)?v.map(x=>({name:x.name??x.key??x.label??'',value:Number(x.value??x.count??x.requests??x.visits)||0})):[];
+ const seriesSrc=r.series||r.timeseries||r.traffic||[];
+ const series=Array.isArray(seriesSrc)?seriesSrc.map(x=>{const time=x.label??x.date??x.time??x.datetime??'';return{time,label:fmtLabel(time),value:Number(x.value??x.requests)||0}}):[];
+ return{
+  summary:{requests:Number(s.requests)||0,visits:Number(s.visits)||0,bandwidth:Number(s.bandwidth)||0,successRate:Number(s.successRate)||0},
+  series,countries:list(r.countries),devices:list(r.devices),paths:list(r.paths),statuses:list(r.statuses)
+ };
+}
+async function load(){
+ const id=++state.reqId;state.loading=true;$('refresh').disabled=true;
+ try{
+  const res=await fetch(`/api/analytics?range=${encodeURIComponent(state.range)}`,{headers:{accept:'application/json'},cache:'no-store'});
+  if(!res.ok)throw new Error(`Analytics request failed (HTTP ${res.status})`);
+  const json=await res.json();
+  if(id!==state.reqId)return;
+  state.data=normalize(json);state.lastUpdated=new Date();clearError();setStatus(true,'Live');
+ }catch(e){
+  if(id!==state.reqId)return;
+  showError(e&&e.message?e.message:'Could not load analytics.');setStatus(false,'Error');
+ }finally{
+  if(id===state.reqId){state.loading=false;$('refresh').disabled=false;render();}
+ }
+}
+function hydrate(d){
+ if(!d)return;
+ if($('trafficChart'))renderChart($('trafficChart'),d.series);
+ if($('countries'))renderBars($('countries'),d.countries,undefined,n=>escapeHtml(countryLabel(n)));
+ if($('devices'))renderBars($('devices'),d.devices);
+ if($('statuses'))renderBars($('statuses'),d.statuses,undefined,statusLabel);
+ if($('paths'))renderList($('paths'),d.paths);
+ if($('overview'))renderOverview(d.statuses);
+}
+function render(){
+ renderNav();
+ const p=page(),d=state.data,v=$('view');
+ const views={overview,traffic,visitors,security,health,reports,settings};
+ if(!d&&p!=='settings'&&p!=='health'){
+  v.innerHTML=header(PAGES.find(x=>x[0]===p)[1])+noData(state.loading?'Loading analytics…':'No analytics loaded.');
+ }else{
+  v.innerHTML=views[p](d);
+  hydrate(d);
+ }
+ $('updated').textContent=state.lastUpdated?`Updated ${state.lastUpdated.toLocaleTimeString('en-GB')}`:'Not loaded yet';
+}
+function csvCell(v){let s=String(v??'');if(/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+function downloadCsv(name,rows){
+ const blob=new Blob(["\ufeff"+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function exportTraffic(){
+ if(!state.data){showError('No analytics loaded yet.');return}
+ downloadCsv(`opel-traffic-${state.range}.csv`,[['Period','Requests'],...state.data.series.map(r=>[r.time,r.value])]);
+}
+function exportBreakdown(){
+ if(!state.data){showError('No analytics loaded yet.');return}
+ const d=state.data,rows=[['Section','Name','Value']];
+ d.countries.forEach(x=>rows.push(['Country',countryLabel(x.name),x.value]));
+ d.devices.forEach(x=>rows.push(['Device',x.name,x.value]));
+ d.paths.forEach(x=>rows.push(['Path',x.name,x.value]));
+ d.statuses.forEach(x=>rows.push(['Status',x.name,x.value]));
+ downloadCsv(`opel-breakdown-${state.range}.csv`,rows);
+}
+async function runHealth(){
+ if(state.healthBusy)return;
+ state.healthBusy=true;state.health=endpoints.map(()=>'Checking…');render();
+ state.health=await Promise.all(endpoints.map(async x=>{
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),start=performance.now();
+  try{await fetch(x.url,{mode:'no-cors',cache:'no-store',signal:c.signal});return `Reachable · ${Math.round(performance.now()-start)} ms`}
+  catch{return 'Unreachable'}
+  finally{clearTimeout(t)}
+ }));
+ state.healthBusy=false;render();
+}
+function syncAutoRefresh(){
+ clearInterval(state.timer);state.timer=null;
+ if(state.autoRefresh)state.timer=setInterval(()=>{if(!document.hidden)load()},300000);
+}
+document.addEventListener('click',e=>{
+ const t=e.target,sidebar=$('sidebar');
+ const nav=t.closest('[data-page]');
+ if(nav){location.hash=nav.dataset.page;sidebar.classList.remove('open');return}
+ const go=t.closest('[data-go]');
+ if(go){location.hash=go.dataset.go;return}
+ if(t.closest('#menu')){sidebar.classList.toggle('open');return}
+ if(t.closest('#refresh')){load();return}
+ if(t.closest('#checkHealth')){runHealth();return}
+ if(t.closest('#exportTraffic')){exportTraffic();return}
+ if(t.closest('#exportBreakdown')){exportBreakdown();return}
+ if(sidebar.classList.contains('open')&&!t.closest('#sidebar'))sidebar.classList.remove('open');
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='themeSelect')applyTheme(t.value);
+ else if(t.id==='range'&&RANGES.includes(t.value)){state.range=t.value;safeSet('opel-range',t.value);load()}
+ else if(t.id==='autoRefresh'){state.autoRefresh=t.checked;safeSet('opel-auto',t.checked?'1':'0');syncAutoRefresh()}
+});
+window.addEventListener('hashchange',()=>{$('sidebar').classList.remove('open');render()});
+let resizeTimer;
+window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(state.data&&$('trafficChart'))renderChart($('trafficChart'),state.data.series)},120)});
+applyTheme(state.theme);
+render();
+syncAutoRefresh();
+load();
+</script>
+</body></html>
