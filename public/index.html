@@ -28,17 +28,20 @@ body[data-theme="blue"] {
 }
 
 body[data-theme="cloudflare"] {
-  --bg: #0a0a0a;
-  --side: #0f0f0f;
-  --panel: #101010;
-  --raised: #1a1a1a;
-  --border: #2a2a2a;
-  --border-soft: #1c1c1c;
-  --text: #f2f2f2;
-  --muted: #a6a6a6;
-  --subtle: #828282;
+  --bg: #000000;
+  --side: #000000;
+  --panel: #000000;
+  --raised: #000000;
+  --border: #ff5f1e;
+  --border-soft: #ff5f1e;
+  --text: #ff5f1e;
+  --muted: #ff5f1e;
+  --subtle: #ff5f1e;
   --accent: #ff5f1e;
   --chart: #ff5f1e;
+  --green: #ff5f1e;
+  --amber: #ff5f1e;
+  --red: #ff5f1e;
 }
 
 body[data-theme="blue"] .sidebar,
@@ -111,22 +114,53 @@ body[data-theme="cloudflare"] .btn:not(.primary):hover,
 body[data-theme="cloudflare"] .select:hover{background:var(--border-soft)}
 body[data-theme="blue"] .field input,
 body[data-theme="cloudflare"] .field input{background:var(--bg)}
-body[data-theme="cloudflare"] .topbar{background:#ff5f1e;border-bottom-color:#e8531a}
-body[data-theme="cloudflare"] .topbar .crumb{color:rgba(20,8,2,.72)}
-body[data-theme="cloudflare"] .topbar .crumb strong{color:#140802}
-body[data-theme="cloudflare"] .topbar .pill{border-color:rgba(20,8,2,.35);color:#140802;background:rgba(20,8,2,.08)}
-body[data-theme="cloudflare"] .topbar .dot{background:#140802}
-body[data-theme="cloudflare"] .topbar .dot.error{background:#fff}
-body[data-theme="cloudflare"] .topbar .btn{background:rgba(20,8,2,.14);border-color:rgba(20,8,2,.38);color:#140802}
-body[data-theme="cloudflare"] .topbar .btn:hover{background:rgba(20,8,2,.28)}
-body[data-theme="cloudflare"] .topbar .btn:focus-visible{outline-color:#140802}
-body[data-theme="cloudflare"] .mark{background:#ff5f1e;color:#140802}
-body[data-theme="cloudflare"] .nav button.active{box-shadow:inset 3px 0 0 #ff5f1e}
-body[data-theme="cloudflare"] .metric .value{color:var(--text)}
-body[data-theme="cloudflare"] .tabs button.active{border-bottom-color:#ff5f1e}
-body[data-theme="cloudflare"] .field input:focus,
-body[data-theme="cloudflare"] .select:focus{border-color:#ff5f1e}
-body[data-theme="cloudflare"] input[type="checkbox"]{accent-color:#ff5f1e}
+body[data-theme="cloudflare"],body[data-theme="cloudflare"] .sidebar,body[data-theme="cloudflare"] .main{background:#000;color:#ff5f1e}
+body[data-theme="cloudflare"] .sidebar,body[data-theme="cloudflare"] .brand,body[data-theme="cloudflare"] .sidebar-bottom,
+body[data-theme="cloudflare"] .panel-header,body[data-theme="cloudflare"] .item,body[data-theme="cloudflare"] .foot,
+body[data-theme="cloudflare"] .data-table th,body[data-theme="cloudflare"] .data-table td{border-color:#ff5f1e}
+body[data-theme="cloudflare"] .metric,body[data-theme="cloudflare"] .panel,body[data-theme="cloudflare"] .notice,
+body[data-theme="cloudflare"] .alert{background:#000;border-color:#ff5f1e;color:#ff5f1e}
+body[data-theme="cloudflare"] .alert{border-style:dashed}
+body[data-theme="cloudflare"] .divider{background:#ff5f1e}
+body[data-theme="cloudflare"] .data-table th{background:#000}
+body[data-theme="cloudflare"] .metric .label,body[data-theme="cloudflare"] .metric .note,body[data-theme="cloudflare"] .metric .value,
+body[data-theme="cloudflare"] .notice strong,body[data-theme="cloudflare"] .brand small,body[data-theme="cloudflare"] .nav-title,
+body[data-theme="cloudflare"] .nav button,body[data-theme="cloudflare"] .sidebar-bottom a,body[data-theme="cloudflare"] a:hover{color:#ff5f1e}
+body[data-theme="cloudflare"] .nav-title{opacity:1}
+body[data-theme="cloudflare"] .nav button:hover,body[data-theme="cloudflare"] .nav button.active{background:#ff5f1e;color:#000;box-shadow:none}
+body[data-theme="cloudflare"] .btn,body[data-theme="cloudflare"] .select{background:#000;color:#ff5f1e;border-color:#ff5f1e}
+body[data-theme="cloudflare"] .btn:not(.primary):hover,body[data-theme="cloudflare"] .select:hover{background:#ff5f1e;color:#000}
+body[data-theme="cloudflare"] .select option{background:#000;color:#ff5f1e}
+body[data-theme="cloudflare"] .btn.primary{background:#ff5f1e;color:#000;border-color:#ff5f1e}
+body[data-theme="cloudflare"] .btn.primary:hover{background:#000;color:#ff5f1e}
+body[data-theme="cloudflare"] .btn.flat{background:transparent}
+body[data-theme="cloudflare"] .section-link{color:#ff5f1e}
+body[data-theme="cloudflare"] .field input{background:#000;color:#ff5f1e;border-color:#ff5f1e}
+body[data-theme="cloudflare"] .tabs,body[data-theme="cloudflare"] .tabs button.active{border-color:#ff5f1e}
+body[data-theme="cloudflare"] .tabs button{color:#ff5f1e}
+body[data-theme="cloudflare"] input[type="checkbox"]{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid #ff5f1e;border-radius:4px;background:#000;display:inline-grid;place-content:center;flex:none}
+body[data-theme="cloudflare"] input[type="checkbox"]:checked{background:#ff5f1e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
+body[data-theme="cloudflare"] :focus-visible{outline-color:#ff5f1e}
+body[data-theme="cloudflare"] .badge,body[data-theme="cloudflare"] .pill{border-color:#ff5f1e;color:#ff5f1e}
+body[data-theme="cloudflare"] .mark{background:#ff5f1e;color:#000}
+body[data-theme="cloudflare"] .sidebar{box-shadow:none}
+body[data-theme="cloudflare"] .topbar{background:#ff5f1e;border-bottom:1px solid #000}
+body[data-theme="cloudflare"] .topbar .crumb,body[data-theme="cloudflare"] .topbar .crumb strong{color:#000}
+body[data-theme="cloudflare"] .topbar .pill{background:transparent;border-color:#000;color:#000}
+body[data-theme="cloudflare"] .topbar .dot,body[data-theme="cloudflare"] .topbar .dot.error{background:#000}
+body[data-theme="cloudflare"] .topbar .btn{background:#ff5f1e;border-color:#000;color:#000}
+body[data-theme="cloudflare"] .topbar .btn:hover{background:#000;color:#ff5f1e}
+body[data-theme="cloudflare"] .topbar .btn:focus-visible{outline-color:#000}
+body[data-theme="cloudflare"] .track{background:#000;box-shadow:inset 0 0 0 1px #ff5f1e}
+body[data-theme="cloudflare"] .fill{background:#ff5f1e}
+body[data-theme="cloudflare"] .chart-grid{stroke:#ff5f1e}
+body[data-theme="cloudflare"] .chart-label{fill:#ff5f1e}
+body[data-theme="cloudflare"] .chart-point{stroke:#000}
+body[data-theme="cloudflare"] .chart svg path[fill^="url"]{fill:none}
+body[data-theme="cloudflare"] .sidebar-bottom,body[data-theme="cloudflare"] .hint,body[data-theme="cloudflare"] .muted,
+body[data-theme="cloudflare"] .count,body[data-theme="cloudflare"] .num,body[data-theme="cloudflare"] .empty,
+body[data-theme="cloudflare"] .status-meaning,body[data-theme="cloudflare"] .crumb{color:#ff5f1e}
+body[data-theme="cloudflare"] .topbar .crumb{color:#000}
 </style></head><body><script>try{var t=localStorage.getItem('opel-theme');if(t==='blue'||t==='cloudflare')document.body.dataset.theme=t}catch(e){}</script><div class="shell">
 <aside class="sidebar" id="sidebar"><a href="#overview" class="brand"><div class="mark">𖦏</div><div><b>opel</b><small>Dashboard</small></div></a><div><div class="nav-title">Workspace</div><nav class="nav" id="nav"></nav></div><div class="sidebar-bottom"><div>Cloudflare analytics</div><div style="margin-top:6px"><a href="https://opel.org.uk" target="_blank" rel="noopener">View site ↗</a></div></div></aside>
 <div class="main"><div class="topbar"><div class="crumb"><button class="btn flat small mobile-menu" id="menu" aria-label="Open navigation">☰</button><span>opel.org.uk</span><span>/</span><strong id="crumb">Overview</strong></div><div class="top-actions"><span class="pill"><span class="dot" id="statusDot"></span><span id="apiStatusText">Connecting</span></span><button class="btn small" id="refresh">↻ Refresh</button></div></div><main class="content"><div id="error" class="alert" role="alert"></div><div id="view"></div><footer class="foot"><span id="updated">Not loaded yet</span></footer></main></div></div>
