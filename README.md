@@ -1,2 +1,2 @@
 # opel-dashboard
-opel.org.uk admin dashboard
+dashboard for viewing metrics
