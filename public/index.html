@@ -225,7 +225,7 @@ function renderChart(el, rows){
 function renderOverview(statuses){
  const totals={"2xx":0,"3xx":0,"4xx":0,"5xx":0};statuses.forEach(s=>{const n=Number(s.name);if(n>=200&&n<300)totals["2xx"]+=Number(s.value)||0;else if(n>=300&&n<400)totals["3xx"]+=Number(s.value)||0;else if(n>=400&&n<500)totals["4xx"]+=Number(s.value)||0;else if(n>=500&&n<600)totals["5xx"]+=Number(s.value)||0;});const total=Object.values(totals).reduce((a,b)=>a+b,0);const rows=Object.entries(totals).map(([name,value])=>({name,value,pct:total?(value/total*100):0}));const max=Math.max(...rows.map(x=>x.value),1);$("overview").innerHTML=rows.map(x=>`<div class="row"><span class="name">${x.name}</span><span class="track"><span class="fill" style="width:${Math.max(x.value?2:0,(x.value/max)*100)}%"></span></span><span class="num">${x.pct.toFixed(1)}%</span></div>`).join("");}
 
-const PAGES=[['overview','Overview'],['traffic','Traffic'],['visitors','Visitors'],['security','Security'],['reports','Reports'],['settings','Settings']];
+const PAGES=[['overview','Overview'],['traffic','Traffic'],['visitors','Visitors'],['security','Security'],['reports','Reports'],['metrics','Metrics'],['settings','Settings']];
 const RANGES=['24h','7d','30d'];
 const THEMES=[['dark','Dark mode'],['blue','Blue'],['cloudflare','Cloudflare']];
 const THEME_COLORS={dark:'#050505',blue:'#07111f',cloudflare:'#ff5f1e'};
