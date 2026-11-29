@@ -404,9 +404,17 @@ function syncAutoRefresh(){
  if(state.autoRefresh)state.timer=setInterval(()=>{if(!document.hidden)load()},300000);
 }
 document.addEventListener('click',e=>{
- const t=e.target,sidebar=$('sidebar');
- const nav=t.closest('[data-page]');
- if(nav){location.hash=nav.dataset.page;sidebar.classList.remove('open');return}
+  const t=e.target,sidebar=$('sidebar');
+  const nav=t.closest('[data-page]');
+  if(nav){
+    if(nav.dataset.page==='metrics'){
+      window.location.href='https://dash.opel.org.uk/metrics';
+      return;
+    }
+    location.hash=nav.dataset.page;
+    sidebar.classList.remove('open');
+    return;
+  }
  const go=t.closest('[data-go]');
  if(go){location.hash=go.dataset.go;return}
  if(t.closest('#menu')){sidebar.classList.toggle('open');return}
