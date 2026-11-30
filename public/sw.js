@@ -1,4 +1,4 @@
-const CACHE = "opel-dashboard-v1";
+const CACHE = "opel-dashboard-v2";
 
 const APP_SHELL = [
   "/",
